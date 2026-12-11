@@ -1,0 +1,100 @@
+[
+  {
+    "capability": "code",
+    "source": "code-archive (TanStack Start + Vite + Tailwind v4)",
+    "outcome": "migrate",
+    "status": "verified",
+    "next_action": "None."
+  },
+  {
+    "capability": "schema",
+    "source": "none (client-side IndexedDB / localStorage)",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": "None; app stores workspaces and spreadsheets locally in the browser."
+  },
+  {
+    "capability": "records",
+    "source": "none",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": "None; no server database or record export present."
+  },
+  {
+    "capability": "auth_identities",
+    "source": "none",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": "None; no user authentication system detected."
+  },
+  {
+    "capability": "authorization",
+    "source": "local workspace lock dialogs",
+    "outcome": "migrate",
+    "status": "verified",
+    "next_action": "None."
+  },
+  {
+    "capability": "uploaded_file_bytes",
+    "source": "src/assets/dan_quency_villar.jpg.asset.json",
+    "outcome": "migrate",
+    "status": "pending",
+    "next_action": "Attach dan_quency_villar.jpg in chat so it can be uploaded to this project and linked on the Credits page."
+  },
+  {
+    "capability": "external_providers",
+    "source": "none",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": "None."
+  },
+  {
+    "capability": "public_endpoints",
+    "source": "none",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": "None."
+  },
+  {
+    "capability": "callbacks",
+    "source": "none",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": "None."
+  },
+  {
+    "capability": "webhooks",
+    "source": "none",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": "None."
+  },
+  {
+    "capability": "schedules",
+    "source": "none",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": "None."
+  },
+  {
+    "capability": "secrets",
+    "source": "none",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": "None."
+  },
+  {
+    "capability": "cutover",
+    "source": "none",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": "None."
+  },
+  {
+    "capability": "verification",
+    "source": "vitest suite + dev server build + browser check",
+    "outcome": "verify",
+    "status": "verified",
+    "next_action": "None (build OK, 33 test files / 282 tests passed, routes verified in browser)."
+  }
+]

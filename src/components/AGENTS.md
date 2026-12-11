@@ -1,0 +1,4 @@
+- KpiStrip/KpiBar/Analytics use only line.ts figures and formatPax; KpiBar is absolute so docking never shifts scroll.
+- Machine and Process Time cells widen through WideCell (same surface as ProcessNameCell); overflowing text is left-aligned via data-overflow so widening never shifts it, and columns never resize.
+- Process Time formulas are evaluated only by evaluateTime in src/lib/time-formula.ts (time-formula.test.ts); TimeCell commits on Enter/blur and keeps invalid text unsaved so figures never break.
+- DowntimePage.tsx is the Downtime Record app; rules live in src/lib/downtime.ts (downtime.test.ts) and its browser storage in storage.ts.

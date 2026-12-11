@@ -1,0 +1,312 @@
+/*
+ * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
+ * - Keep every @import in this top block, above @theme and the rest of the file. Install an
+ *   npm package before @importing its CSS. Never @import a remote URL (web fonts, CDN CSS): the
+ *   build resolves @import from the filesystem. Load those with a <link> in the head() of
+ *   src/routes/__root.tsx and name the family in a --font-* token in @theme inline below.
+ */
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Design system definition.
+ *
+ * The design lives in this file: oklch color tokens on the shadcn variables
+ * (--background, --foreground, --primary, --secondary, --muted, --accent, ...) plus
+ * new tokens as needed, font tokens, and custom styles and animations.
+ *
+ * The @theme inline block maps CSS custom properties to Tailwind utility
+ * classes (e.g. --color-primary -> bg-primary, text-primary).
+ *
+ * The :root and .dark blocks define the actual color values using oklch.
+ * All colors MUST use oklch format.
+ *
+ * To add a new semantic color:
+ * 1. Add the variable to :root (light value) and .dark (dark value)
+ * 2. Register it in @theme inline as --color-<name>: var(--<name>)
+ */
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-cell-head: var(--cell-head);
+  --color-grid-line: var(--grid-line);
+  --color-highlight: var(--highlight);
+  --color-highlight-foreground: var(--highlight-foreground);
+  --color-select: var(--select);
+  --color-good: var(--good);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+:root {
+  --radius: 0.75rem;
+  --background: oklch(0.984 0.003 247.858);
+  --foreground: oklch(0.208 0.042 265.755);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.208 0.042 265.755);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.208 0.042 265.755);
+  --primary: oklch(0.546 0.245 262.881);
+  --primary-foreground: oklch(0.985 0.002 247.839);
+  --secondary: oklch(0.968 0.007 247.896);
+  --secondary-foreground: oklch(0.208 0.042 265.755);
+  --muted: oklch(0.968 0.007 247.896);
+  --muted-foreground: oklch(0.47 0.045 257.417);
+  --accent: oklch(0.97 0.014 254.604);
+  --accent-foreground: oklch(0.488 0.243 264.376);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: oklch(0.89 0.018 255.508);
+  --input: oklch(0.869 0.022 252.894);
+  --ring: oklch(0.546 0.245 262.881);
+  --grid-line: oklch(0.66 0.03 254);
+  --cell-head: oklch(0.935 0.014 252);
+  --highlight: oklch(0.95 0.2 105);
+  --highlight-foreground: oklch(0.2 0.02 100);
+  --select: oklch(0.882 0.059 254.128);
+  --good: oklch(0.627 0.17 149.214);
+  --warn: oklch(0.769 0.165 70.08);
+  --bad: oklch(0.637 0.237 25.331);
+  --chart-1: oklch(0.546 0.245 262.881);
+  --chart-2: oklch(0.769 0.165 70.08);
+  --chart-3: oklch(0.637 0.237 25.331);
+  --chart-4: oklch(0.627 0.17 149.214);
+  --chart-5: oklch(0.704 0.04 256.788);
+  --shadow-bento: 0 1px 2px 0 oklch(0.208 0.042 265.755 / 0.1), 0 4px 14px -2px oklch(0.208 0.042 265.755 / 0.16);
+  --shadow-bento-hover: 0 14px 32px -10px oklch(0.208 0.042 265.755 / 0.26), 0 2px 6px -2px oklch(0.208 0.042 265.755 / 0.12);
+  --gradient-hero: radial-gradient(120% 90% at 100% 0%, oklch(0.97 0.014 254.604) 0%, oklch(1 0 0) 60%);
+  --sidebar: oklch(0.984 0.003 247.858);
+  --sidebar-foreground: oklch(0.208 0.042 265.755);
+  --sidebar-primary: oklch(0.546 0.245 262.881);
+  --sidebar-primary-foreground: oklch(0.985 0.002 247.839);
+  --sidebar-accent: oklch(0.968 0.007 247.896);
+  --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
+  --sidebar-border: oklch(0.929 0.013 255.508);
+  --sidebar-ring: oklch(0.546 0.245 262.881);
+}
+
+.dark {}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+  }
+}
+
+@utility sheet-cell {
+  border: 1px solid var(--color-grid-line);
+  padding: 0.25rem 0.5rem;
+}
+@utility sheet-head {
+  background-color: var(--color-cell-head);
+  font-weight: 600;
+  text-align: center;
+}
+@utility cell-input {
+  width: 100%;
+  background: transparent;
+  outline: none;
+  &:focus { background-color: var(--color-accent); }
+}
+
+/* Scrollable strip without a visible scrollbar (sheet tabs use arrow buttons instead). */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+/* Bento tiles: rounded white modules on the slate canvas. */
+@utility bento {
+  border-radius: calc(var(--radius) + 0.5rem);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-card);
+  color: var(--color-card-foreground);
+  box-shadow: var(--shadow-bento);
+}
+/* Frosted bento tile: the page background shows through the card fill. */
+@utility bento-glass {
+  border-radius: calc(var(--radius) + 0.5rem);
+  border: 1px solid color-mix(in oklab, var(--primary) 22%, var(--card) 40%);
+  background-color: color-mix(in oklab, var(--card) 18%, transparent);
+  color: var(--color-card-foreground);
+  box-shadow: var(--shadow-bento), inset 0 1px 0 0 color-mix(in oklab, var(--card) 70%, transparent);
+  backdrop-filter: blur(3px) saturate(150%);
+}
+@utility bento-hover {
+  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-bento-hover);
+    border-color: color-mix(in oklab, var(--primary) 35%, var(--border));
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &:hover { transform: none; }
+  }
+}
+@utility bento-label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--color-muted-foreground);
+}
+/* Tables inside a rounded tile drop their outer cell borders so the tile edge frames them. */
+@utility sheet-frame {
+  border: 2px solid var(--color-grid-line);
+  & table { border-style: hidden; }
+}
+@utility bg-hero {
+  background-image: var(--gradient-hero);
+}
+
+/* Process rows expose their fill so a widened name cell matches the row exactly. */
+.process-row { --row-bg: var(--card); background-color: var(--row-bg); }
+.process-row:hover { --row-bg: color-mix(in oklab, var(--muted) 60%, var(--card)); }
+.process-row[data-support-highlighted="true"] { --row-bg: color-mix(in oklab, var(--good) 12%, var(--card)); }
+.process-row[data-support-highlighted="true"]:hover { --row-bg: color-mix(in oklab, var(--good) 20%, var(--card)); }
+.process-row[data-row-state="bottleneck"] { --row-bg: color-mix(in oklab, var(--bad) 10%, var(--card)); }
+.process-row[data-row-state="bottleneck"]:hover { --row-bg: color-mix(in oklab, var(--bad) 20%, var(--card)); }
+.process-row[data-row-state="selected"] { --row-bg: var(--select); }
+
+/* Long process names (ProcessNameCell): the cell's own surface widens over its neighbours. */
+.name-surface:focus-within { background-color: var(--accent); }
+.name-surface[data-extended] {
+  z-index: 20;
+  background-color: var(--row-bg, var(--card));
+  box-shadow: inset -1px 0 0 var(--grid-line), 10px 0 14px -12px color-mix(in oklab, var(--foreground) 55%, transparent);
+}
+.name-surface[data-extended]:focus-within {
+  background-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--primary), 10px 0 14px -12px color-mix(in oklab, var(--foreground) 55%, transparent);
+}
+
+/* Invalid Process Time formula: error tint, last valid time is kept. */
+.name-surface[data-invalid],
+.name-surface[data-invalid]:focus-within {
+  background-color: color-mix(in oklab, var(--bad) 16%, var(--row-bg, var(--card)));
+  box-shadow: inset 0 0 0 1.5px var(--bad);
+  color: var(--bad);
+}
+.name-surface[data-invalid] .cell-input { background-color: transparent; }
+/* WideCell text that doesn't fit starts at the left edge, so widening only reveals more of it. */
+.name-surface[data-overflow] .cell-input { text-align: left; }
+
+.cell-in-range { background-color: color-mix(in oklab, var(--select) 70%, transparent); box-shadow: inset 0 0 0 1px var(--primary); }
+.cell-copied { outline: 2px dashed var(--primary); outline-offset: -2px; }
+
+/* Number fields look like plain cells: no up/down arrows. */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+/* Home intro splash (IntroSplash.tsx): playful takt stopwatch and fading tips. */
+@keyframes dial-pop-in {
+  0% { transform: scale(0.2) rotate(-30deg); opacity: 0; }
+  55% { transform: scale(1.1, 0.92) rotate(4deg); opacity: 1; }
+  75% { transform: scale(0.96, 1.04) rotate(-2deg); }
+  100% { transform: none; opacity: 1; }
+}
+@keyframes dial-wobble {
+  0%, 100% { transform: none; }
+  20% { transform: scale(1.06, 0.94) rotate(-4deg); }
+  45% { transform: scale(0.97, 1.03) rotate(3deg); }
+  70% { transform: scale(1.02) rotate(-1deg); }
+}
+@keyframes dial-pop-out {
+  0% { transform: none; opacity: 1; }
+  35% { transform: scale(1.12) rotate(-6deg); opacity: 1; }
+  100% { transform: scale(0) rotate(25deg); opacity: 0; }
+}
+@keyframes tick-bump {
+  0% { transform: scale(1.18); }
+  100% { transform: none; }
+}
+@keyframes ring-ripple {
+  from { transform: scale(1); opacity: 0.7; }
+  to { transform: scale(1.22); opacity: 0; }
+}
+@keyframes stamp-in {
+  0% { transform: scale(2.4) rotate(-14deg); opacity: 0; }
+  70% { transform: scale(0.94) rotate(-5deg); opacity: 1; }
+  100% { transform: scale(1) rotate(-6deg); opacity: 1; }
+}
+@keyframes burst {
+  from { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  to { transform: translate(calc(-50% + var(--bx)), calc(-50% + var(--by))) scale(0); opacity: 0; }
+}
+@keyframes tip-fade {
+  0% { opacity: 0; transform: translateY(4px); }
+  18%, 82% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-4px); }
+}
+@keyframes card-rise {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .intro-anim { animation: none !important; }
+}
+
+/* Bento notifications: each type tints its icon tile (see components/ui/sonner.tsx). */
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"][data-type="success"] [data-icon] { background-color: color-mix(in oklab, var(--good) 15%, transparent); color: var(--good); }
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"][data-type="error"] [data-icon] { background-color: color-mix(in oklab, var(--destructive) 15%, transparent); color: var(--destructive); }
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"][data-type="warning"] [data-icon] { background-color: color-mix(in oklab, var(--warn) 18%, transparent); color: var(--warn); }
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"][data-type="info"] [data-icon] { background-color: color-mix(in oklab, var(--primary) 15%, transparent); color: var(--primary); }
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-icon] { width: 2rem; height: 2rem; border-radius: calc(var(--radius) - 2px); margin: 0; display: grid; place-items: center; flex-shrink: 0; }
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-icon] > * { margin: 0; }
