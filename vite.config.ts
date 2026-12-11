@@ -6,7 +6,7 @@
 // Never set ssr.external or resolve.external: the Worker has no runtime module resolution, so
 // the build fails. Never add compression (compressPublicAssets, vite-plugin-compression):
 // hosting already compresses at the edge.
-// You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
+// This is the web/Nitro build. Tauri uses vite.tauri.config.ts via build:tauri.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
 export default defineConfig({
@@ -15,14 +15,4 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
-//   tanstackStart: {
-//     server: { entry: "server" },
-//     spa: {
-//       enabled: true,
-//       prerender: {
-//         outputPath: "/index.html",
-//       },
-//     },
-//   },
-//   nitro: false,
 });

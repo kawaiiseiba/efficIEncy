@@ -29,7 +29,11 @@ it prevents future updates from being signed for existing installations.
 
 1. Update `version`, the product name, and window title in
    `src-tauri/tauri.conf.json` to the next semantic version.
-2. Commit and push that change to `main`.
+2. Commit and push the release changes to `main`. Tauri's configured
+   `beforeBuildCommand` runs `npm run build:tauri`, which uses
+   `vite.tauri.config.ts` to create the static SPA in `dist/client`. The regular
+   `vite.config.ts` stays on the web/Nitro build configuration; do not toggle it
+   manually or run a separate local build just for the release.
 3. Create and push a matching tag, for example:
 
    ```powershell
@@ -37,9 +41,11 @@ it prevents future updates from being signed for existing installations.
    git push origin 0.1.5
    ```
 
-GitHub Actions builds the Windows NSIS installer and updater artifacts, signs
-them using the repository secret, and attaches the generated `latest.json` to
-the GitHub Release. The app's configured updater endpoint reads that manifest.
+The tag starts GitHub Actions, which builds the Windows NSIS installer and
+updater artifacts, signs them using the repository secret, and attaches the
+generated `latest.json` to the GitHub Release. Check that the workflow finishes
+successfully and that the release contains the installer, signature, and
+`latest.json`. The app's configured updater endpoint reads that manifest.
 
 ## Existing installations
 
