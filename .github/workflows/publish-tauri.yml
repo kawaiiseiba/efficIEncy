@@ -36,6 +36,10 @@ jobs:
         with:
           tagName: ${{ github.ref_name }}
           releaseName: efficIEncy ${{ github.ref_name }}
-          generateReleaseNotes: true
+          generateReleaseNotes: false
+          releaseBody: |
+            ## What's new
+            - UPPH is now identified as Unit Productivity Per Hour across the spreadsheet and exports.
+            - The What's new page now renders Markdown headings, lists, and bold text in release notes.
           releaseDraft: false
           prerelease: false

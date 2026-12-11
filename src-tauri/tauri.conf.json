@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
-  "productName": "efficIEncy (0.1.4)",
-  "version": "0.1.4",
+  "productName": "efficIEncy (0.1.5)",
+  "version": "0.1.5",
   "identifier": "com.efficiency.ie",
   "build": {
     "frontendDist": "../dist/client",
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "efficIEncy 0.1.4",
+        "title": "efficIEncy 0.1.5",
         "width": 1128,
         "height": 634,
         "minWidth": 1128,

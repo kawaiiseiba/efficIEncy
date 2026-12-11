@@ -37,8 +37,8 @@ it prevents future updates from being signed for existing installations.
 3. Create and push a matching tag, for example:
 
    ```powershell
-   git tag 0.1.5
-   git push origin 0.1.5
+   git tag 0.1.6
+   git push origin 0.1.6
    ```
 
 The tag starts GitHub Actions, which builds the Windows NSIS installer and
