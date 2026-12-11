@@ -6,7 +6,7 @@ const TIPS = [
   "The slowest process sets the pace of the whole line — efficIEncy flags that bottleneck for you.",
   "Line balance % is the average operator load divided by the bottleneck's load.",
   "Share one operator across linked processes to balance the line without adding head count.",
-  "UPPH — units per person per hour — is the quickest read on how productive a line is.",
+  "UPPH — Unit Productivity Per Hour — is the quickest read on how productive a line is.",
   "Every sheet exports into one floor-ready Excel workbook, and imports back intact.",
   "Your work stays in this app — no account needed, nothing uploaded.",
 ];
@@ -36,7 +36,8 @@ let introPlayed = false;
 export const hasIntroPlayed = () => introPlayed;
 
 type Phase = "count" | "lock" | "exit" | "gone";
-const reducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+const reducedMotion = () =>
+  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 
 /**
  * Full-screen "takt timer" intro: a stopwatch springs in, counts 0.0s → 5.0s, locks with a stamp,
@@ -62,7 +63,10 @@ export function IntroSplash({ onReveal }: { onReveal: () => void }) {
     const tick = (now: number) => {
       const t = Math.max(0, Math.min(count, now - start));
       setMs((t / count) * COUNT_MS);
-      if (t >= count) { setPhase((p) => (p === "count" ? "lock" : p)); return; }
+      if (t >= count) {
+        setPhase((p) => (p === "count" ? "lock" : p));
+        return;
+      }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -90,7 +94,10 @@ export function IntroSplash({ onReveal }: { onReveal: () => void }) {
       const t = setTimeout(() => setPhase("gone"), EXIT_MS + EXIT_DELAY_MS);
       return () => clearTimeout(t);
     }
-    if (phase === "gone") { introPlayed = true; revealRef.current(); }
+    if (phase === "gone") {
+      introPlayed = true;
+      revealRef.current();
+    }
     return undefined;
   }, [phase]);
 
@@ -114,7 +121,10 @@ export function IntroSplash({ onReveal }: { onReveal: () => void }) {
       aria-modal="true"
       aria-label="Loading efficIEncy"
       className={`fixed inset-0 z-50 flex items-center justify-center bg-background px-6 transition-opacity ease-out motion-reduce:transition-none ${phase === "exit" ? "pointer-events-none opacity-0" : "opacity-100"}`}
-      style={{ transitionDuration: `${EXIT_MS}ms`, transitionDelay: phase === "exit" ? `${EXIT_DELAY_MS}ms` : "0ms" }}
+      style={{
+        transitionDuration: `${EXIT_MS}ms`,
+        transitionDelay: phase === "exit" ? `${EXIT_DELAY_MS}ms` : "0ms",
+      }}
     >
       <div className="flex w-full max-w-md flex-col items-center gap-8">
         <BrandLogo markClassName="size-9" className="[&>span:last-child]:text-2xl" />
@@ -127,7 +137,13 @@ export function IntroSplash({ onReveal }: { onReveal: () => void }) {
                 <span
                   key={i}
                   className={`intro-anim absolute size-2 rounded-full ${b.color}`}
-                  style={{ "--bx": `${b.x}px`, "--by": `${b.y}px`, animation: `burst 750ms cubic-bezier(.2,.8,.2,1) ${i * 12}ms both` } as CSSProperties}
+                  style={
+                    {
+                      "--bx": `${b.x}px`,
+                      "--by": `${b.y}px`,
+                      animation: `burst 750ms cubic-bezier(.2,.8,.2,1) ${i * 12}ms both`,
+                    } as CSSProperties
+                  }
                 />
               ))}
             </div>
@@ -148,13 +164,22 @@ export function IntroSplash({ onReveal }: { onReveal: () => void }) {
             />
 
             <svg viewBox="0 0 200 200" className="relative size-full overflow-visible">
-              <circle cx="100" cy="100" r="94" className="fill-card stroke-border" strokeWidth="2" />
+              <circle
+                cx="100"
+                cy="100"
+                r="94"
+                className="fill-card stroke-border"
+                strokeWidth="2"
+              />
               {TICKS.map((i) => {
                 const major = i % 5 === 0;
                 return (
                   <line
                     key={i}
-                    x1="100" y1={major ? 13 : 16} x2="100" y2="22"
+                    x1="100"
+                    y1={major ? 13 : 16}
+                    x2="100"
+                    y2="22"
                     transform={`rotate(${(i / TICKS.length) * 360} 100 100)`}
                     className={major ? "stroke-foreground" : "stroke-muted-foreground/50"}
                     strokeWidth={major ? 2.5 : 1.25}
@@ -166,21 +191,32 @@ export function IntroSplash({ onReveal }: { onReveal: () => void }) {
               {second > 0 && !locked && (
                 <circle
                   key={second}
-                  cx="100" cy="100" r={R}
+                  cx="100"
+                  cy="100"
+                  r={R}
                   className="intro-anim fill-none stroke-primary motion-reduce:hidden"
                   strokeWidth="2"
-                  style={{ animation: "ring-ripple 700ms ease-out both", transformOrigin: "100px 100px" }}
+                  style={{
+                    animation: "ring-ripple 700ms ease-out both",
+                    transformOrigin: "100px 100px",
+                  }}
                 />
               )}
               <circle
-                cx="100" cy="100" r={R}
+                cx="100"
+                cy="100"
+                r={R}
                 className={`fill-none ${locked ? "stroke-good" : "stroke-primary"}`}
                 strokeWidth="8"
                 strokeLinecap="round"
                 strokeDasharray={CIRC}
                 strokeDashoffset={CIRC * (1 - p)}
                 transform="rotate(-90 100 100)"
-                style={{ opacity: p > 0 ? 1 : 0, transition: "stroke 300ms", filter: `drop-shadow(0 0 6px var(--${tone}))` }}
+                style={{
+                  opacity: p > 0 ? 1 : 0,
+                  transition: "stroke 300ms",
+                  filter: `drop-shadow(0 0 6px var(--${tone}))`,
+                }}
               />
               <circle
                 cx={100 + R * Math.cos(angle)}
@@ -203,7 +239,9 @@ export function IntroSplash({ onReveal }: { onReveal: () => void }) {
                 {(ms / 1000).toFixed(1)}
                 <span className="ml-0.5 text-xl text-muted-foreground">s</span>
               </span>
-              <span className="font-mono text-[11px] text-muted-foreground">/ {TAKT_S.toFixed(1)}s</span>
+              <span className="font-mono text-[11px] text-muted-foreground">
+                / {TAKT_S.toFixed(1)}s
+              </span>
             </div>
 
             {locked && (
@@ -220,11 +258,15 @@ export function IntroSplash({ onReveal }: { onReveal: () => void }) {
         {/* Tips: one at a time, fading in and out. */}
         <div className="flex min-h-16 w-full flex-col items-center gap-1.5 text-center">
           <span className="bento-label">Did you know</span>
-          <p key={tip} aria-live="polite" className="intro-anim text-sm leading-relaxed text-muted-foreground" style={{ animation: `tip-fade ${TIP_MS}ms ease-in-out both` }}>
+          <p
+            key={tip}
+            aria-live="polite"
+            className="intro-anim text-sm leading-relaxed text-muted-foreground"
+            style={{ animation: `tip-fade ${TIP_MS}ms ease-in-out both` }}
+          >
             {TIPS[tip]}
           </p>
         </div>
-
       </div>
     </div>
   );

@@ -1,7 +1,21 @@
 import type { Color, Workbook, Worksheet } from "exceljs";
 import type { Process, Style } from "./line";
 import type { FooterSignoff } from "./footer-signoff";
-import { autoSheetName, bottleneckProcessIds, cleanSheetName, EXCEL_SHEET_MAX, newProcess, newStyle, sheetNameOf, sheetView, supportOf, today, uid, uniqueSheetName, workbookRemarkOf } from "./line";
+import {
+  autoSheetName,
+  bottleneckProcessIds,
+  cleanSheetName,
+  EXCEL_SHEET_MAX,
+  newProcess,
+  newStyle,
+  sheetNameOf,
+  sheetView,
+  supportOf,
+  today,
+  uid,
+  uniqueSheetName,
+  workbookRemarkOf,
+} from "./line";
 
 const GRAY = "FFD9D9D9";
 const YELLOW = "FFFFFF00";
@@ -12,18 +26,24 @@ const border = { top: thin, left: thin, bottom: thin, right: thin };
 
 /** Convert the UI's support HSL colors into opaque Excel ARGB colors. */
 function hslArgb(hue: number, saturation: number, lightness: number): string {
-  const h = ((hue % 360) + 360) % 360 / 30;
+  const h = (((hue % 360) + 360) % 360) / 30;
   const a = saturation * Math.min(lightness, 1 - lightness);
   const channel = (offset: number) => {
     const k = (offset + h) % 12;
     const value = lightness - a * Math.max(-1, Math.min(k - 3, 9 - k, 1));
-    return Math.round(value * 255).toString(16).padStart(2, "0").toUpperCase();
+    return Math.round(value * 255)
+      .toString(16)
+      .padStart(2, "0")
+      .toUpperCase();
   };
   return `FF${channel(0)}${channel(8)}${channel(4)}`;
 }
 
 /** Resolve direct and theme colors (including tint) to opaque Excel ARGB. */
-function resolveArgb(color: (Partial<Color> & { indexed?: number; tint?: number }) | undefined, theme: string[]): string | undefined {
+function resolveArgb(
+  color: (Partial<Color> & { indexed?: number; tint?: number }) | undefined,
+  theme: string[],
+): string | undefined {
   if (!color) return undefined;
   const indexed = ["000000", "FFFFFF", "FF0000", "00FF00", "0000FF", "FFFF00", "FF00FF", "00FFFF"];
   let raw = color.argb;
@@ -35,16 +55,44 @@ function resolveArgb(color: (Partial<Color> & { indexed?: number; tint?: number 
   const tint = Math.max(-1, Math.min(1, color.tint ?? 0));
   const channels = [0, 2, 4].map((offset) => {
     const v = parseInt(rgb.slice(offset, offset + 2), 16);
-    return Math.round(tint < 0 ? v * (1 + tint) : v + (255 - v) * tint).toString(16).padStart(2, "0");
+    return Math.round(tint < 0 ? v * (1 + tint) : v + (255 - v) * tint)
+      .toString(16)
+      .padStart(2, "0");
   });
   return `FF${channels.join("").toUpperCase()}`;
 }
 
 function workbookTheme(wb: Workbook): string[] {
-  const fallback = ["FFFFFF", "000000", "EEECE1", "1F497D", "4F81BD", "C0504D", "9BBB59", "8064A2", "4BACC6", "F79646", "0000FF", "800080"];
+  const fallback = [
+    "FFFFFF",
+    "000000",
+    "EEECE1",
+    "1F497D",
+    "4F81BD",
+    "C0504D",
+    "9BBB59",
+    "8064A2",
+    "4BACC6",
+    "F79646",
+    "0000FF",
+    "800080",
+  ];
   const xml = (wb.model as unknown as { themes?: { theme1?: string } }).themes?.theme1;
   if (!xml) return fallback;
-  return ["lt1", "dk1", "lt2", "dk2", "accent1", "accent2", "accent3", "accent4", "accent5", "accent6", "hlink", "folHlink"].map((key, i) => {
+  return [
+    "lt1",
+    "dk1",
+    "lt2",
+    "dk2",
+    "accent1",
+    "accent2",
+    "accent3",
+    "accent4",
+    "accent5",
+    "accent6",
+    "hlink",
+    "folHlink",
+  ].map((key, i) => {
     const block = xml.match(new RegExp(`<a:${key}>([\\s\\S]*?)</a:${key}>`))?.[1];
     return block?.match(/(?:lastClr|val)="([\da-f]{6})"/i)?.[1] ?? fallback[i] ?? "000000";
   });
@@ -52,8 +100,12 @@ function workbookTheme(wb: Workbook): string[] {
 
 /** Neutral fills are table formatting, not supported-process markings. */
 function colorHue(argb: string): number | undefined {
-  const [r = 0, g = 0, b = 0] = [2, 4, 6].map((offset) => parseInt(argb.slice(offset, offset + 2), 16) / 255);
-  const max = Math.max(r, g, b), min = Math.min(r, g, b), delta = max - min;
+  const [r = 0, g = 0, b = 0] = [2, 4, 6].map(
+    (offset) => parseInt(argb.slice(offset, offset + 2), 16) / 255,
+  );
+  const max = Math.max(r, g, b),
+    min = Math.min(r, g, b),
+    delta = max - min;
   if (delta < 0.02) return undefined;
   const h = max === r ? (g - b) / delta : max === g ? (b - r) / delta + 2 : (r - g) / delta + 4;
   return (h * 60 + 360) % 360;
@@ -91,7 +143,13 @@ const EMU_PER_PX = 9525;
  * Where an image of w×h px sits so it is centered in a box spanning columns [firstCol, firstCol + widths.length)
  * of one row; offsets are walked across the columns so a merged box stays exact.
  */
-export function centeredAnchor(firstCol: number, widths: number[], boxH: number, w: number, h: number) {
+export function centeredAnchor(
+  firstCol: number,
+  widths: number[],
+  boxH: number,
+  w: number,
+  h: number,
+) {
   let x = Math.max(0, Math.round((sum(widths) - w) / 2));
   let col = firstCol;
   for (const cw of widths) {
@@ -100,7 +158,12 @@ export function centeredAnchor(firstCol: number, widths: number[], boxH: number,
     col++;
   }
   const y = Math.max(0, Math.round((boxH - h) / 2));
-  return { nativeCol: col, nativeColOff: x * EMU_PER_PX, nativeRow: 0, nativeRowOff: y * EMU_PER_PX };
+  return {
+    nativeCol: col,
+    nativeColOff: x * EMU_PER_PX,
+    nativeRow: 0,
+    nativeRowOff: y * EMU_PER_PX,
+  };
 }
 const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
 
@@ -118,7 +181,8 @@ function coverCrop(src: string, boxW: number, boxH: number): Promise<string | nu
     const img = new Image();
     img.onload = () => {
       try {
-        const iw = img.naturalWidth, ih = img.naturalHeight;
+        const iw = img.naturalWidth,
+          ih = img.naturalHeight;
         if (!iw || !ih) return resolve(null);
         const target = boxW / boxH;
         const sw = iw / ih > target ? ih * target : iw;
@@ -145,14 +209,33 @@ function coverCrop(src: string, boxW: number, boxH: number): Promise<string | nu
 
 function imagePart(dataUrl: string) {
   const m = dataUrl.match(/^data:image\/(png|jpe?g|gif);base64,(.*)$/);
-  return m ? { base64: m[2]!, extension: (m[1] === "jpg" ? "jpeg" : m[1]) as "png" | "jpeg" | "gif" } : null;
+  return m
+    ? { base64: m[2]!, extension: (m[1] === "jpg" ? "jpeg" : m[1]) as "png" | "jpeg" | "gif" }
+    : null;
 }
 
 /** Lays one style out on a worksheet of an existing workbook. */
-async function writeSheet(wb: Workbook, ws: Worksheet, style: Style, logoId?: number, logoSize = { w: 1, h: 1 }) {
+async function writeSheet(
+  wb: Workbook,
+  ws: Worksheet,
+  style: Style,
+  logoId?: number,
+  logoSize = { w: 1, h: 1 },
+) {
   ws.columns = [
-    { width: 2 }, { width: 5 }, { width: 30 }, { width: 14 }, { width: 13 }, { width: 13 },
-    { width: 11 }, { width: 14 }, { width: 10 }, { width: 13 }, { width: 28 }, { width: 13 }, { width: 44 },
+    { width: 2 },
+    { width: 5 },
+    { width: 30 },
+    { width: 14 },
+    { width: 13 },
+    { width: 13 },
+    { width: 11 },
+    { width: 14 },
+    { width: 10 },
+    { width: 13 },
+    { width: 28 },
+    { width: 13 },
+    { width: 44 },
   ];
   const font = { name: "Arial", size: 10 };
   const bold = { ...font, bold: true };
@@ -174,13 +257,19 @@ async function writeSheet(wb: Workbook, ws: Worksheet, style: Style, logoId?: nu
   if (style.image) {
     const widths = [columnPx(ws.getColumn(13).width ?? 44)];
     const inset = 2;
-    const boxW = widths[0]! - inset * 2, boxH = headerH - inset * 2;
+    const boxW = widths[0]! - inset * 2,
+      boxH = headerH - inset * 2;
     const cropped = await coverCrop(style.image, boxW, boxH);
     const part = imagePart(cropped ?? style.image);
     if (part) {
       // Without a canvas (never in a real browser) fall back to fitting the whole photo, still unstretched.
-      const ext = cropped ? { width: boxW, height: boxH } : containSize(await imageSize(style.image), boxW, boxH);
-      ws.addImage(wb.addImage(part), { tl: centeredAnchor(12, widths, headerH, ext.width, ext.height), ext } as unknown as Parameters<Worksheet["addImage"]>[1]);
+      const ext = cropped
+        ? { width: boxW, height: boxH }
+        : containSize(await imageSize(style.image), boxW, boxH);
+      ws.addImage(wb.addImage(part), {
+        tl: centeredAnchor(12, widths, headerH, ext.width, ext.height),
+        ext,
+      } as unknown as Parameters<Worksheet["addImage"]>[1]);
     }
   }
   // Default logo: whole logo shown, scaled to fit B1:C1 keeping its shape, centered both ways.
@@ -188,7 +277,10 @@ async function writeSheet(wb: Workbook, ws: Worksheet, style: Style, logoId?: nu
     const widths = [columnPx(ws.getColumn(2).width ?? 5), columnPx(ws.getColumn(3).width ?? 30)];
     const pad = 8;
     const ext = containSize(logoSize, sum(widths) - pad * 2, headerH - pad * 2);
-    ws.addImage(logoId, { tl: centeredAnchor(1, widths, headerH, ext.width, ext.height), ext } as unknown as Parameters<Worksheet["addImage"]>[1]);
+    ws.addImage(logoId, {
+      tl: centeredAnchor(1, widths, headerH, ext.width, ext.height),
+      ext,
+    } as unknown as Parameters<Worksheet["addImage"]>[1]);
   }
 
   const rows = [...style.inline, ...style.packing];
@@ -218,22 +310,49 @@ async function writeSheet(wb: Workbook, ws: Worksheet, style: Style, logoId?: nu
     if (fill) c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: fill } };
   };
 
-  label("B2", "Style Name", "B2:C2"); val("D2", style.styleName, undefined, "D2:E2");
-  label("F2", "Total standard time (sec)"); val("G2", { formula: `SUM(${Hr})` }, "0.00");
-  label("H2", "UPPH"); val("I2", { formula: `IFERROR(K3/K4,0)` }, "0.0", undefined, YELLOW);
-  label("J2", "SMV"); val("K2", { formula: `IFERROR((60/K3)*K4,0)` }, "0.00", undefined, YELLOW);
-  label("L2", "Document No."); val("M2", style.docNo);
-  label("B3", "MTL #", "B3:C3"); val("D3", style.mtl, undefined, "D3:E3");
-  label("F3", "Bottleneck time"); val("G3", { formula: `IFERROR(3600/K3,0)` }, "0.0");
-  label("H3", "Target Output per Hour", "H3:J3"); val("K3", { formula: `IFERROR(MIN(${Jr}),0)` }, "0");
-  label("L3", "Revision No."); val("M3", style.revNo);
-  label("B4", "Line balance%", "B4:C4"); val("D4", { formula: `IFERROR(G2/G4,0)` }, "0%", "D4:E4");
-  label("F4", "Flow time"); val("G4", { formula: `G3*K4` }, "0");
-  label("H4", "Actual Manpower", "H4:J4"); val("K4", { formula: `SUM(${Ir})` }, "0.0000");
-  label("L4", "Revision Date:"); val("M4", fmtDate(style.revDate));
+  label("B2", "Style Name", "B2:C2");
+  val("D2", style.styleName, undefined, "D2:E2");
+  label("F2", "Total standard time (sec)");
+  val("G2", { formula: `SUM(${Hr})` }, "0.00");
+  label("H2", "UPPH");
+  ws.getCell("H2").note = "Unit Productivity Per Hour";
+  val("I2", { formula: `IFERROR(K3/K4,0)` }, "0.0", undefined, YELLOW);
+  label("J2", "SMV");
+  val("K2", { formula: `IFERROR((60/K3)*K4,0)` }, "0.00", undefined, YELLOW);
+  label("L2", "Document No.");
+  val("M2", style.docNo);
+  label("B3", "MTL #", "B3:C3");
+  val("D3", style.mtl, undefined, "D3:E3");
+  label("F3", "Bottleneck time");
+  val("G3", { formula: `IFERROR(3600/K3,0)` }, "0.0");
+  label("H3", "Target Output per Hour", "H3:J3");
+  val("K3", { formula: `IFERROR(MIN(${Jr}),0)` }, "0");
+  label("L3", "Revision No.");
+  val("M3", style.revNo);
+  label("B4", "Line balance%", "B4:C4");
+  val("D4", { formula: `IFERROR(G2/G4,0)` }, "0%", "D4:E4");
+  label("F4", "Flow time");
+  val("G4", { formula: `G3*K4` }, "0");
+  label("H4", "Actual Manpower", "H4:J4");
+  val("K4", { formula: `SUM(${Ir})` }, "0.0000");
+  label("L4", "Revision Date:");
+  val("M4", fmtDate(style.revDate));
   [2, 3, 4].forEach((r) => (ws.getRow(r).height = 30));
 
-  const heads = ["PN", "Process Name", "", "Process Time", "Last Update", "Loading", "Standard Time", "Pax", "Hourly Output", "Machine", "Quantity", "Remarks"];
+  const heads = [
+    "PN",
+    "Process Name",
+    "",
+    "Process Time",
+    "Last Update",
+    "Loading",
+    "Standard Time",
+    "Pax",
+    "Hourly Output",
+    "Machine",
+    "Quantity",
+    "Remarks",
+  ];
   heads.forEach((h, i) => h && label(`${String.fromCharCode(66 + i)}5`, h));
   ws.mergeCells("C5:D5");
   ws.getRow(5).height = 36;
@@ -269,14 +388,25 @@ async function writeSheet(wb: Workbook, ws: Worksheet, style: Style, logoId?: nu
     set("I", p.pax, "0.0000");
     if (bottleneckIds.has(p.id)) {
       for (let col = 2; col <= 13; col++) {
-        ws.getCell(r, col).fill = { type: "pattern", pattern: "solid", fgColor: { argb: BOTTLENECK_FILL } };
+        ws.getCell(r, col).fill = {
+          type: "pattern",
+          pattern: "solid",
+          fgColor: { argb: BOTTLENECK_FILL },
+        };
       }
     }
     const support = supportOf(style, p.id);
     if (support) {
       const paxCell = ws.getCell(`I${r}`);
-      paxCell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: support.fillArgb ?? hslArgb(support.hue, 0.75, 0.85) } };
-      paxCell.font = { ...bold, color: { argb: support.fontArgb ?? hslArgb(support.hue, 0.6, 0.2) } };
+      paxCell.fill = {
+        type: "pattern",
+        pattern: "solid",
+        fgColor: { argb: support.fillArgb ?? hslArgb(support.hue, 0.75, 0.85) },
+      };
+      paxCell.font = {
+        ...bold,
+        color: { argb: support.fontArgb ?? hslArgb(support.hue, 0.6, 0.2) },
+      };
     }
     set("J", { formula: `IFERROR((3600/H${r})*I${r},0)` }, "0");
     set("K", p.machine);
@@ -301,29 +431,53 @@ async function writeSheet(wb: Workbook, ws: Worksheet, style: Style, logoId?: nu
   ws.mergeCells(`B${f}:M${f}`);
   const prep = split(style.preparedBy, "")[0];
   const prepCell = ws.getCell(`B${f}`);
-  prepCell.value = { richText: [{ text: "PREPARED BY:  ", font: bold }, { text: prep, font: bold }] };
+  prepCell.value = {
+    richText: [
+      { text: "PREPARED BY:  ", font: bold },
+      { text: prep, font: bold },
+    ],
+  };
   prepCell.alignment = { vertical: "middle", horizontal: "left" };
   ws.getRow(f).height = 34;
-  ws.mergeCells(`B${f + 1}:F${f + 1}`); ws.getCell(`B${f + 1}`).value = "REVIEWED BY:"; ws.getCell(`B${f + 1}`).font = bold;
-  ws.mergeCells(`G${f + 1}:K${f + 1}`); ws.getCell(`G${f + 1}`).value = "CHECKED BY:"; ws.getCell(`G${f + 1}`).font = bold;
-  ws.mergeCells(`L${f + 1}:M${f + 1}`); ws.getCell(`L${f + 1}`).value = "APPROVED BY:"; ws.getCell(`L${f + 1}`).font = bold;
+  ws.mergeCells(`B${f + 1}:F${f + 1}`);
+  ws.getCell(`B${f + 1}`).value = "REVIEWED BY:";
+  ws.getCell(`B${f + 1}`).font = bold;
+  ws.mergeCells(`G${f + 1}:K${f + 1}`);
+  ws.getCell(`G${f + 1}`).value = "CHECKED BY:";
+  ws.getCell(`G${f + 1}`).font = bold;
+  ws.mergeCells(`L${f + 1}:M${f + 1}`);
+  ws.getCell(`L${f + 1}`).value = "APPROVED BY:";
+  ws.getCell(`L${f + 1}`).font = bold;
   [f + 2, f + 3].forEach((r) => {
-    ws.mergeCells(`B${r}:F${r}`); ws.mergeCells(`G${r}:K${r}`); ws.mergeCells(`L${r}:M${r}`);
+    ws.mergeCells(`B${r}:F${r}`);
+    ws.mergeCells(`G${r}:K${r}`);
+    ws.mergeCells(`L${r}:M${r}`);
   });
-  ([["B", split(style.reviewedBy, "CHRISTIAN KLEIN LABANDELO (IE STAFF)")], ["G", split(style.checkedBy, "BEYOND HUANG (IE SPECIALIST)")], ["L", split(style.approvedBy, "RHANDIE MILO (IE MANAGER / ASSEMBLY MANAGER)")]] as const).forEach(([c, [n, t]]) => {
-    const a = ws.getCell(`${c}${f + 2}`); a.value = n; a.font = bold; a.alignment = { horizontal: "center" };
-    const b = ws.getCell(`${c}${f + 3}`); b.value = t; b.alignment = { horizontal: "center" };
+  (
+    [
+      ["B", split(style.reviewedBy, "CHRISTIAN KLEIN LABANDELO (IE STAFF)")],
+      ["G", split(style.checkedBy, "BEYOND HUANG (IE SPECIALIST)")],
+      ["L", split(style.approvedBy, "RHANDIE MILO (IE MANAGER / ASSEMBLY MANAGER)")],
+    ] as const
+  ).forEach(([c, [n, t]]) => {
+    const a = ws.getCell(`${c}${f + 2}`);
+    a.value = n;
+    a.font = bold;
+    a.alignment = { horizontal: "center" };
+    const b = ws.getCell(`${c}${f + 3}`);
+    b.value = t;
+    b.alignment = { horizontal: "center" };
   });
 
-  for (let r = 1; r <= f + 3; r++)
-    for (let c = 2; c <= 13; c++) ws.getCell(r, c).border = border;
+  for (let r = 1; r <= f + 3; r++) for (let c = 2; c <= 13; c++) ws.getCell(r, c).border = border;
 
   // Recompute range-based formulas now that row count is final
-  const J = `J7:J${end}`, H = `H7:H${end}`, I = `I7:I${end}`;
+  const J = `J7:J${end}`,
+    H = `H7:H${end}`,
+    I = `I7:I${end}`;
   ws.getCell("G2").value = { formula: `SUM(${H})` } as never;
   ws.getCell("K3").value = { formula: `IFERROR(MIN(${J}),0)` } as never;
   ws.getCell("K4").value = { formula: `SUM(${I})` } as never;
-
 }
 
 /** Hidden sheet mapping shortened Excel tab names back to the full app sheet names. */
@@ -341,23 +495,43 @@ function withoutBaseline(p: Process): Process {
 
 /** Serialize one app sheet's restorable state without duplicating it as a visible import tab. */
 function balancePayload(style: Style, scope?: ExportScope, beforeTab?: string): string {
-  const source = scope === "baseline" ? sheetView(style, "before") : scope === "after" ? sheetView(style, "after") : style;
+  const source =
+    scope === "baseline"
+      ? sheetView(style, "before")
+      : scope === "after"
+        ? sheetView(style, "after")
+        : style;
   const portable = scope === "baseline" || scope === "after";
-  const rows = (list: Process[]) => portable ? list.map(withoutBaseline) : list;
+  const rows = (list: Process[]) => (portable ? list.map(withoutBaseline) : list);
   const current = new Map([...source.inline, ...source.packing].map((p) => [p.id, p]));
-  const supports = scope === "after" ? (source.supports ?? []).map((sp) => ({
-    ...sp,
-    // Colors and group membership survive; no earlier manpower is hidden in a Line Balance-only file.
-    before: sp.before.flatMap((old) => { const p = current.get(old.id); return p ? [withoutBaseline(p)] : []; }),
-  })).filter((sp) => sp.before.length > 0) : source.supports ?? [];
+  const supports =
+    scope === "after"
+      ? (source.supports ?? [])
+          .map((sp) => ({
+            ...sp,
+            // Colors and group membership survive; no earlier manpower is hidden in a Line Balance-only file.
+            before: sp.before.flatMap((old) => {
+              const p = current.get(old.id);
+              return p ? [withoutBaseline(p)] : [];
+            }),
+          }))
+          .filter((sp) => sp.before.length > 0)
+      : (source.supports ?? []);
   const payload: BalancePayload = {
     ...(scope ? { exportScope: scope } : {}),
     ...(beforeTab ? { beforeTab } : {}),
-    ...(scope !== "baseline" ? {
-      balanceMode: scope === "after" ? "after" : source.balanceMode,
-      isBalanced: source.isBalanced,
-      balanceStatus: scope === "after" ? "stopped" : source.balanceStatus === "playing" ? "paused" : source.balanceStatus,
-    } : {}),
+    ...(scope !== "baseline"
+      ? {
+          balanceMode: scope === "after" ? "after" : source.balanceMode,
+          isBalanced: source.isBalanced,
+          balanceStatus:
+            scope === "after"
+              ? "stopped"
+              : source.balanceStatus === "playing"
+                ? "paused"
+                : source.balanceStatus,
+        }
+      : {}),
     ...(scope === "after" ? { baselineMissing: true } : {}),
     inline: rows(source.inline),
     packing: rows(source.packing),
@@ -380,21 +554,26 @@ const DATE_MARK = "__keptDate";
 function freeze(v: unknown): unknown {
   if (v instanceof Date) return { [DATE_MARK]: v.toISOString() };
   if (Array.isArray(v)) return v.map(freeze);
-  if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, freeze(x)]));
+  if (v && typeof v === "object")
+    return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, freeze(x)]));
   return v;
 }
 function thaw(v: unknown): unknown {
   if (Array.isArray(v)) return v.map(thaw);
   if (v && typeof v === "object") {
     const o = v as Record<string, unknown>;
-    if (typeof o[DATE_MARK] === "string" && Object.keys(o).length === 1) return new Date(o[DATE_MARK] as string);
+    if (typeof o[DATE_MARK] === "string" && Object.keys(o).length === 1)
+      return new Date(o[DATE_MARK] as string);
     return Object.fromEntries(Object.entries(o).map(([k, x]) => [k, thaw(x)]));
   }
   return v;
 }
 
 /** One workbook with the chosen view of every app sheet. Both pairs a visible After tab with its hidden Before tab. */
-export async function exportWorkbook(styles: Style[], opts: { logo?: string; footer?: FooterSignoff; kept?: KeptSheet[]; scope?: ExportScope } = {}) {
+export async function exportWorkbook(
+  styles: Style[],
+  opts: { logo?: string; footer?: FooterSignoff; kept?: KeptSheet[]; scope?: ExportScope } = {},
+) {
   const ExcelJS = (await import("exceljs")).default;
   const wb = new ExcelJS.Workbook();
   let logoId: number | undefined;
@@ -419,10 +598,23 @@ export async function exportWorkbook(styles: Style[], opts: { logo?: string; foo
       const beforeName = uniqueSheetName(`${full} (before)`, taken, EXCEL_SHEET_MAX);
       taken.add(beforeName);
       shortened.push([afterName, full]);
-      const after = sheetView(s, "after"), before = sheetView(s, "before");
-      await writeSheet(wb, wb.addWorksheet(afterName), opts.footer ? { ...after, ...opts.footer } : after, logoId, logoSize);
+      const after = sheetView(s, "after"),
+        before = sheetView(s, "before");
+      await writeSheet(
+        wb,
+        wb.addWorksheet(afterName),
+        opts.footer ? { ...after, ...opts.footer } : after,
+        logoId,
+        logoSize,
+      );
       const beforeWs = wb.addWorksheet(beforeName, { state: "hidden" });
-      await writeSheet(wb, beforeWs, opts.footer ? { ...before, ...opts.footer } : before, logoId, logoSize);
+      await writeSheet(
+        wb,
+        beforeWs,
+        opts.footer ? { ...before, ...opts.footer } : before,
+        logoId,
+        logoSize,
+      );
       balances.push([afterName, balancePayload(s, "both", beforeName)]);
       continue;
     }
@@ -432,8 +624,19 @@ export async function exportWorkbook(styles: Style[], opts: { logo?: string; foo
     const name = uniqueSheetName(full, taken, EXCEL_SHEET_MAX);
     taken.add(name);
     if (name !== full) shortened.push([name, full]);
-    const view = scope === "baseline" ? sheetView(s, "before") : scope === "after" ? sheetView(s, "after") : sheetView(s);
-    await writeSheet(wb, wb.addWorksheet(name), opts.footer ? { ...view, ...opts.footer } : view, logoId, logoSize);
+    const view =
+      scope === "baseline"
+        ? sheetView(s, "before")
+        : scope === "after"
+          ? sheetView(s, "after")
+          : sheetView(s);
+    await writeSheet(
+      wb,
+      wb.addWorksheet(name),
+      opts.footer ? { ...view, ...opts.footer } : view,
+      logoId,
+      logoSize,
+    );
     if (s.balanceMode || shared) {
       const payloadScope = s.balanceMode ? scope : scope === "baseline" ? "baseline" : undefined;
       balances.push([name, balancePayload(s, payloadScope)]);
@@ -445,7 +648,14 @@ export async function exportWorkbook(styles: Style[], opts: { logo?: string; foo
     try {
       const model = thaw(k.model) as Record<string, unknown>;
       // ExcelJS reads merges back as `mergeCells`; images and tables belong to the old workbook.
-      (ws as unknown as { model: unknown }).model = { ...model, media: [], tables: [], mergeCells: model["merges"] ?? [], name, id: ws.id };
+      (ws as unknown as { model: unknown }).model = {
+        ...model,
+        media: [],
+        tables: [],
+        mergeCells: model["merges"] ?? [],
+        name,
+        id: ws.id,
+      };
       if (model["state"] === "hidden" || model["state"] === "veryHidden") ws.state = model["state"];
       taken.add(name);
     } catch (e) {
@@ -454,12 +664,24 @@ export async function exportWorkbook(styles: Style[], opts: { logo?: string; foo
     }
   }
   if (shortened.length) {
-    const ws = wb.addWorksheet(uniqueSheetName(FULL_NAMES_SHEET, taken, EXCEL_SHEET_MAX), { state: "veryHidden" });
+    const ws = wb.addWorksheet(uniqueSheetName(FULL_NAMES_SHEET, taken, EXCEL_SHEET_MAX), {
+      state: "veryHidden",
+    });
     ws.getCell("A1").value = FULL_NAMES_MARKER;
-    shortened.forEach(([tab, full], i) => { ws.getCell(i + 2, 1).value = tab; ws.getCell(i + 2, 2).value = full; });
+    shortened.forEach(([tab, full], i) => {
+      ws.getCell(i + 2, 1).value = tab;
+      ws.getCell(i + 2, 2).value = full;
+    });
   }
   if (balances.length) {
-    const ws = wb.addWorksheet(uniqueSheetName("LB Before After", new Set(wb.worksheets.map((s) => s.name)), EXCEL_SHEET_MAX), { state: "veryHidden" });
+    const ws = wb.addWorksheet(
+      uniqueSheetName(
+        "LB Before After",
+        new Set(wb.worksheets.map((s) => s.name)),
+        EXCEL_SHEET_MAX,
+      ),
+      { state: "veryHidden" },
+    );
     ws.getCell("A1").value = BALANCE_MARKER;
     let row = 2;
     for (const [name, json] of balances) {
@@ -471,7 +693,9 @@ export async function exportWorkbook(styles: Style[], opts: { logo?: string; foo
     }
   }
   const buf = await wb.xlsx.writeBuffer();
-  return new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+  return new Blob([buf], {
+    type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  });
 }
 
 function text(v: unknown): string {
@@ -493,7 +717,8 @@ function num(v: unknown): number {
 const pad = (n: number) => String(n).padStart(2, "0");
 function ymd(y: number, m: number, d: number): string | undefined {
   const check = new Date(Date.UTC(y, m - 1, d));
-  if (check.getUTCFullYear() !== y || check.getUTCMonth() !== m - 1 || check.getUTCDate() !== d) return undefined;
+  if (check.getUTCFullYear() !== y || check.getUTCMonth() !== m - 1 || check.getUTCDate() !== d)
+    return undefined;
   return `${y}-${pad(m)}-${pad(d)}`;
 }
 const fullYear = (y: number) => (y < 100 ? y + (y >= 70 ? 1900 : 2000) : y);
@@ -506,7 +731,10 @@ const fullYear = (y: number) => (y < 100 ? y + (y >= 70 ? 1900 : 2000) : y);
 export function parseExcelDate(v: unknown): string | undefined {
   if (v == null) return undefined;
   // ExcelJS returns date cells as UTC midnight of the shown day.
-  if (v instanceof Date) return isNaN(v.getTime()) ? undefined : ymd(v.getUTCFullYear(), v.getUTCMonth() + 1, v.getUTCDate());
+  if (v instanceof Date)
+    return isNaN(v.getTime())
+      ? undefined
+      : ymd(v.getUTCFullYear(), v.getUTCMonth() + 1, v.getUTCDate());
   if (typeof v === "object") {
     const o = v as { result?: unknown; richText?: { text: string }[]; text?: unknown };
     if (o.result !== undefined) return parseExcelDate(o.result);
@@ -538,7 +766,9 @@ export function parseExcelDate(v: unknown): string | undefined {
   // Numeric day/month/year: day first, unless the first number cannot be a day-of-month pair.
   m = /^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})$/.exec(s);
   if (m) {
-    const a = Number(m[1]), b = Number(m[2]), y = fullYear(Number(m[3]));
+    const a = Number(m[1]),
+      b = Number(m[2]),
+      y = fullYear(Number(m[3]));
     return b > 12 ? ymd(y, a, b) : ymd(y, b, a);
   }
   return undefined;
@@ -577,7 +807,9 @@ export async function readWorkbook(file: File): Promise<{ styles: Style[]; kept:
     try {
       const saved = JSON.parse(json) as BalancePayload;
       if (saved.exportScope === "both" && saved.beforeTab) pairedBefore.add(saved.beforeTab);
-    } catch { /* Ordinary malformed metadata is handled by the sheet importer below. */ }
+    } catch {
+      /* Ordinary malformed metadata is handled by the sheet importer below. */
+    }
   }
   wb.eachSheet((ws) => {
     if (ws === namesSheet || ws === balanceSheet || pairedBefore.has(ws.name)) return;
@@ -588,26 +820,43 @@ export async function readWorkbook(file: File): Promise<{ styles: Style[]; kept:
       for (let c = 1; c <= 14; c++) {
         const t = text(row.getCell(c).value).trim().toLowerCase();
         const next = (k = 1) => text(row.getCell(c + k).value).trim();
-        const nextNonEmpty = () => { for (let k = 1; k < 4; k++) { const v = next(k); if (v) return v; } return ""; };
+        const nextNonEmpty = () => {
+          for (let k = 1; k < 4; k++) {
+            const v = next(k);
+            if (v) return v;
+          }
+          return "";
+        };
         if (t === "style name") s.styleName = nextNonEmpty() || s.styleName;
         else if (t.startsWith("mtl")) s.mtl = nextNonEmpty();
         else if (t.startsWith("document no")) s.docNo = nextNonEmpty();
         else if (t.startsWith("revision no")) s.revNo = nextNonEmpty();
         else if (t.startsWith("revision date")) {
-          for (let k = 1; k < 4; k++) { const d = parseExcelDate(row.getCell(c + k).value); if (d) { s.revDate = d; break; } }
-        }
-        else if (t === "pn" && !headerRow) headerRow = r;
+          for (let k = 1; k < 4; k++) {
+            const d = parseExcelDate(row.getCell(c + k).value);
+            if (d) {
+              s.revDate = d;
+              break;
+            }
+          }
+        } else if (t === "pn" && !headerRow) headerRow = r;
         const full = text(row.getCell(c).value);
         const pn = full.match(/Production No:\s*(.+)$/m);
         if (pn && pn[1]!.trim() !== "-") s.productionNo = pn[1]!.trim();
       }
     }
     if (!headerRow) {
-      try { kept.push({ name: ws.name, model: freeze(ws.model) }); } catch (e) { console.error("Could not keep sheet", ws.name, e); }
+      try {
+        kept.push({ name: ws.name, model: freeze(ws.model) });
+      } catch (e) {
+        console.error("Could not keep sheet", ws.name, e);
+      }
       return;
     }
     // locate columns by header text
-    const cols: Partial<Record<"pn"|"name"|"time"|"date"|"pax"|"machine"|"qty"|"remark", number>> = {};
+    const cols: Partial<
+      Record<"pn" | "name" | "time" | "date" | "pax" | "machine" | "qty" | "remark", number>
+    > = {};
     ws.getRow(headerRow).eachCell((cell, c) => {
       const t = text(cell.value).trim().toLowerCase();
       if (t === "pn") cols.pn = c;
@@ -625,9 +874,19 @@ export async function readWorkbook(file: File): Promise<{ styles: Style[]; kept:
     const groups = new Map<string, NonNullable<Style["supports"]>[number]>();
     for (let r = headerRow + 1; r <= ws.rowCount; r++) {
       const row = ws.getRow(r);
-      const first = text(row.getCell(cols.pn ?? 2).value).trim().toUpperCase();
-      if (first.startsWith("IN-LINE")) { section = "inline"; sawMarker = true; continue; }
-      if (first.startsWith("PACKING")) { section = "packing"; sawMarker = true; continue; }
+      const first = text(row.getCell(cols.pn ?? 2).value)
+        .trim()
+        .toUpperCase();
+      if (first.startsWith("IN-LINE")) {
+        section = "inline";
+        sawMarker = true;
+        continue;
+      }
+      if (first.startsWith("PACKING")) {
+        section = "packing";
+        sawMarker = true;
+        continue;
+      }
       if (first.startsWith("PREPARED") || first.startsWith("REVIEWED")) break;
       const name = text(row.getCell(cols.name ?? 3).value).trim();
       if (!name) continue;
@@ -643,7 +902,12 @@ export async function readWorkbook(file: File): Promise<{ styles: Style[]; kept:
       s[section].push(p);
       // Pax wins; only then inspect the rest of the process row for a colored fill.
       const paxCol = cols.pax ?? 9;
-      const candidates = [paxCol, ...Array.from({ length: Math.min(ws.columnCount, 14) }, (_, i) => i + 1).filter((c) => c !== paxCol)];
+      const candidates = [
+        paxCol,
+        ...Array.from({ length: Math.min(ws.columnCount, 14) }, (_, i) => i + 1).filter(
+          (c) => c !== paxCol,
+        ),
+      ];
       for (const col of candidates) {
         const cell = row.getCell(col);
         if (cell.fill?.type !== "pattern" || cell.fill.pattern !== "solid") continue;
@@ -666,16 +930,29 @@ export async function readWorkbook(file: File): Promise<{ styles: Style[]; kept:
     if (groups.size) s.supports = [...groups.values()];
     // Keep a custom tab name; default and automatic names stay automatic.
     const tab = cleanSheetName(fullNames.get(ws.name) || ws.name);
-    if (tab && !/^sheet\d*$/i.test(tab) && tab !== autoSheetName(s) && tab !== cleanSheetName(s.styleName)) s.sheetName = tab;
+    if (
+      tab &&
+      !/^sheet\d*$/i.test(tab) &&
+      tab !== autoSheetName(s) &&
+      tab !== cleanSheetName(s.styleName)
+    )
+      s.sheetName = tab;
     // The style photo is the right-most image; a logo sits at the far left.
     const anchorCol = (i: { range: { tl: unknown } }) => {
       const tl = i.range.tl as { nativeCol?: number; col?: number };
       return tl.nativeCol ?? tl.col ?? 0;
     };
-    const img = ws.getImages().filter((i) => anchorCol(i) >= 3).sort((a, b) => anchorCol(b) - anchorCol(a))[0];
+    const img = ws
+      .getImages()
+      .filter((i) => anchorCol(i) >= 3)
+      .sort((a, b) => anchorCol(b) - anchorCol(a))[0];
     if (img) {
-      const media = wb.model.media?.[Number(img.imageId)] as { buffer?: ArrayBuffer; extension?: string } | undefined;
-      const m = (wb as unknown as { getImage: (id: number) => { buffer?: Uint8Array; extension?: string } }).getImage(Number(img.imageId)) ?? media;
+      const media = wb.model.media?.[Number(img.imageId)] as
+        { buffer?: ArrayBuffer; extension?: string } | undefined;
+      const m =
+        (
+          wb as unknown as { getImage: (id: number) => { buffer?: Uint8Array; extension?: string } }
+        ).getImage(Number(img.imageId)) ?? media;
       if (m?.buffer) {
         const bytes = new Uint8Array(m.buffer as unknown as ArrayBuffer);
         let bin = "";
@@ -690,20 +967,33 @@ export async function readWorkbook(file: File): Promise<{ styles: Style[]; kept:
         if (Array.isArray(saved.inline) && Array.isArray(saved.packing)) {
           const ids = new Map<string, string>();
           // Both always displays the After tab in Excel, even if the app was viewing Baseline at export time.
-          const visibleMode = saved.exportScope === "both" || saved.exportScope === "after" ? "after" : saved.balanceMode;
+          const visibleMode =
+            saved.exportScope === "both" || saved.exportScope === "after"
+              ? "after"
+              : saved.balanceMode;
           for (const section of ["inline", "packing"] as const) {
             s[section] = s[section].map((p, i) => {
               const old = saved[section]?.[i];
               if (!old || typeof old.id !== "string") return p;
               ids.set(old.id, p.id);
-              return { ...p,
+              return {
+                ...p,
                 ...(typeof old.sharedRemark === "string" ? { sharedRemark: old.sharedRemark } : {}),
-                ...(saved.exportScope !== "after" && (visibleMode === "before" || visibleMode === "after") ? {
-                  basePax: visibleMode === "before" ? p.pax : (old.basePax ?? p.pax),
-                  baseRemark: visibleMode === "before" ? p.remark : (old.baseRemark ?? p.remark),
-                  baseLastUpdate: visibleMode === "before" ? p.lastUpdate : (old.baseLastUpdate ?? p.lastUpdate),
-                  ...(visibleMode === "before" ? { pax: old.pax, remark: old.remark, lastUpdate: old.lastUpdate } : {}),
-                } : {}),
+                ...(saved.exportScope !== "after" &&
+                (visibleMode === "before" || visibleMode === "after")
+                  ? {
+                      basePax: visibleMode === "before" ? p.pax : (old.basePax ?? p.pax),
+                      baseRemark:
+                        visibleMode === "before" ? p.remark : (old.baseRemark ?? p.remark),
+                      baseLastUpdate:
+                        visibleMode === "before"
+                          ? p.lastUpdate
+                          : (old.baseLastUpdate ?? p.lastUpdate),
+                      ...(visibleMode === "before"
+                        ? { pax: old.pax, remark: old.remark, lastUpdate: old.lastUpdate }
+                        : {}),
+                    }
+                  : {}),
               };
             });
           }
@@ -716,22 +1006,35 @@ export async function readWorkbook(file: File): Promise<{ styles: Style[]; kept:
           } else if (saved.balanceMode === "before" || saved.balanceMode === "after") {
             s.balanceMode = saved.balanceMode;
             s.isBalanced = saved.isBalanced === true;
-            if (saved.balanceStatus === "paused" || saved.balanceStatus === "stopped") s.balanceStatus = saved.balanceStatus;
+            if (saved.balanceStatus === "paused" || saved.balanceStatus === "stopped")
+              s.balanceStatus = saved.balanceStatus;
           }
-          if (saved.balanceMode === "before" || saved.balanceMode === "after" || saved.exportScope === "after") {
-            s.supports = (saved.supports ?? []).map((sp) => ({
-              ...sp,
-              id: uid(),
-              before: sp.before.flatMap((p) => {
-                const id = ids.get(p.id);
-                return id ? [{ ...p, id }] : [];
-              }),
-              ...(sp.donors ? { donors: sp.donors.flatMap((oldId) => ids.get(oldId) ?? []) } : {}),
-              ...(sp.receivers ? { receivers: sp.receivers.flatMap((oldId) => ids.get(oldId) ?? []) } : {}),
-            })).filter((sp) => sp.before.length >= 2);
+          if (
+            saved.balanceMode === "before" ||
+            saved.balanceMode === "after" ||
+            saved.exportScope === "after"
+          ) {
+            s.supports = (saved.supports ?? [])
+              .map((sp) => ({
+                ...sp,
+                id: uid(),
+                before: sp.before.flatMap((p) => {
+                  const id = ids.get(p.id);
+                  return id ? [{ ...p, id }] : [];
+                }),
+                ...(sp.donors
+                  ? { donors: sp.donors.flatMap((oldId) => ids.get(oldId) ?? []) }
+                  : {}),
+                ...(sp.receivers
+                  ? { receivers: sp.receivers.flatMap((oldId) => ids.get(oldId) ?? []) }
+                  : {}),
+              }))
+              .filter((sp) => sp.before.length >= 2);
           }
         }
-      } catch { /* Malformed metadata must never stop ordinary Excel import. */ }
+      } catch {
+        /* Malformed metadata must never stop ordinary Excel import. */
+      }
     }
     out.push(s);
   });
@@ -768,21 +1071,40 @@ export async function pickSaveTarget(filename: string): Promise<SaveTarget> {
   try {
     const handle = await picker.call(window, {
       suggestedName: filename,
-      types: [{ description: "Excel workbook", accept: { "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [".xlsx"] } }],
+      types: [
+        {
+          description: "Excel workbook",
+          accept: {
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [".xlsx"],
+          },
+        },
+      ],
     });
     return { status: "picked", handle };
   } catch (error) {
-    if (error instanceof DOMException && error.name === "AbortError") return { status: "cancelled" };
+    if (error instanceof DOMException && error.name === "AbortError")
+      return { status: "cancelled" };
     // Embedded previews and some browser policies block the picker. Use the normal
     // download flow instead of turning a completed export into an error.
-    if (error instanceof DOMException && (error.name === "SecurityError" || error.name === "NotAllowedError")) return { status: "unsupported" };
+    if (
+      error instanceof DOMException &&
+      (error.name === "SecurityError" || error.name === "NotAllowedError")
+    )
+      return { status: "unsupported" };
     throw error;
   }
 }
 
 /** Write to the picked location; browsers without Save As support use their normal download flow. */
-export async function saveToTarget(blob: Blob, filename: string, target: Exclude<SaveTarget, { status: "cancelled" }>) {
-  if (target.status === "unsupported") { downloadBlob(blob, filename); return; }
+export async function saveToTarget(
+  blob: Blob,
+  filename: string,
+  target: Exclude<SaveTarget, { status: "cancelled" }>,
+) {
+  if (target.status === "unsupported") {
+    downloadBlob(blob, filename);
+    return;
+  }
   const writable = await target.handle.createWritable();
   await writable.write(blob);
   await writable.close();

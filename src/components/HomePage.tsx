@@ -101,7 +101,7 @@ function LoadChart({
         </span>
       </div>
       <div className="mt-4 grid grid-cols-3 divide-x divide-border/70 border-t border-border/70 pt-4">
-        <ChartStat label="UPPH" value={upph} note="Units per person / hr" />
+        <ChartStat label="UPPH" value={upph} note="Unit Productivity Per Hour" />
         <ChartStat label="SMV" value={smv} note="Standard Minute Value" />
         <ChartStat label="Balance" value={`${balance}%`} note="Average ÷ bottleneck" accent />
       </div>

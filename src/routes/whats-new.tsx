@@ -36,6 +36,103 @@ function releaseDate(value: string | null) {
     : date.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
 }
 
+type ReleaseNoteBlock =
+  | { type: "heading"; depth: number; text: string }
+  | { type: "list"; items: string[] }
+  | { type: "paragraph"; text: string };
+
+function parseReleaseNotes(markdown: string): ReleaseNoteBlock[] {
+  const lines = markdown.replace(/\r\n?/g, "\n").split("\n");
+  const blocks: ReleaseNoteBlock[] = [];
+  let index = 0;
+
+  while (index < lines.length) {
+    const line = lines[index]?.trim() ?? "";
+    if (!line) {
+      index += 1;
+      continue;
+    }
+
+    const heading = /^(#{1,6})\s+(.+)$/.exec(line);
+    if (heading) {
+      blocks.push({ type: "heading", depth: heading[1]?.length ?? 2, text: heading[2] ?? "" });
+      index += 1;
+      continue;
+    }
+
+    const firstListItem = /^[-*+]\s+(.+)$/.exec(line);
+    if (firstListItem) {
+      const items = [firstListItem[1] ?? ""];
+      index += 1;
+      while (index < lines.length) {
+        const nextItem = /^\s*[-*+]\s+(.+)$/.exec(lines[index] ?? "");
+        if (!nextItem) break;
+        items.push(nextItem[1] ?? "");
+        index += 1;
+      }
+      blocks.push({ type: "list", items });
+      continue;
+    }
+
+    const paragraph = [line];
+    index += 1;
+    while (index < lines.length) {
+      const nextLine = lines[index]?.trim() ?? "";
+      if (!nextLine || /^(#{1,6})\s+/.test(nextLine) || /^[-*+]\s+/.test(nextLine)) break;
+      paragraph.push(nextLine);
+      index += 1;
+    }
+    blocks.push({ type: "paragraph", text: paragraph.join(" ") });
+  }
+
+  return blocks;
+}
+
+function renderInlineMarkdown(text: string, keyPrefix: string) {
+  return text.split(/(\*\*[^*]+\*\*)/g).map((part, index) => {
+    if (part.startsWith("**") && part.endsWith("**")) {
+      return (
+        <strong key={`${keyPrefix}-${index}`} className="font-semibold text-foreground">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    return part;
+  });
+}
+
+function ReleaseMarkdown({ markdown }: { markdown: string }) {
+  return (
+    <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+      {parseReleaseNotes(markdown).map((block, index) => {
+        if (block.type === "heading") {
+          return (
+            <h3 key={`heading-${index}`} className="text-sm font-semibold text-foreground">
+              {renderInlineMarkdown(block.text, `heading-${index}`)}
+            </h3>
+          );
+        }
+
+        if (block.type === "list") {
+          return (
+            <ul key={`list-${index}`} className="list-disc space-y-1 pl-5 marker:text-primary">
+              {block.items.map((item, itemIndex) => (
+                <li key={`list-${index}-${itemIndex}`}>
+                  {renderInlineMarkdown(item, `list-${index}-${itemIndex}`)}
+                </li>
+              ))}
+            </ul>
+          );
+        }
+
+        return (
+          <p key={`paragraph-${index}`}>{renderInlineMarkdown(block.text, `paragraph-${index}`)}</p>
+        );
+      })}
+    </div>
+  );
+}
+
 function WhatsNewPage() {
   const { appVersion, updateAvailable, updateVersion, startUpdate } = useAppUpdate();
   const [releases, setReleases] = useState<GitHubRelease[]>([]);
@@ -168,9 +265,11 @@ function WhatsNewPage() {
                     </div>
 
                     <div className="border-t border-border/70 pt-4">
-                      <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-muted-foreground">
-                        {release.body?.trim() || "No release notes were provided for this version."}
-                      </p>
+                      <ReleaseMarkdown
+                        markdown={
+                          release.body?.trim() || "No release notes were provided for this version."
+                        }
+                      />
                     </div>
                   </article>
                 </li>
