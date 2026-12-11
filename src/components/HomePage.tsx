@@ -1,7 +1,17 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, BarChart3, FileSpreadsheet, Gauge, GitCompareArrows, Target, Users } from "lucide-react";
+import {
+  ArrowRight,
+  BarChart3,
+  FileSpreadsheet,
+  Gauge,
+  GitCompareArrows,
+  Sparkles,
+  Target,
+  Users,
+} from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
+import { useAppUpdate } from "@/lib/app-update-context";
 import { Button } from "@/components/ui/button";
 import { NetworkParticles } from "@/components/NetworkParticles";
 import { IntroSplash, hasIntroPlayed } from "@/components/IntroSplash";
@@ -20,18 +30,39 @@ function useScene(ready: boolean) {
   useEffect(() => {
     if (!ready) return;
     const raf = requestAnimationFrame(() => setScene(0));
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return () => cancelAnimationFrame(raf);
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)
+      return () => cancelAnimationFrame(raf);
     const t = setInterval(() => setScene((s) => (s + 1) % SCENES.length), SCENE_MS);
-    return () => { cancelAnimationFrame(raf); clearInterval(t); };
+    return () => {
+      cancelAnimationFrame(raf);
+      clearInterval(t);
+    };
   }, [ready]);
   const current = SCENES[Math.max(scene, 0)]!;
   const max = Math.max(...current.loads);
-  const balance = ((current.loads.reduce((a, b) => a + b, 0) / current.loads.length / max) * 100).toFixed(1);
+  const balance = (
+    (current.loads.reduce((a, b) => a + b, 0) / current.loads.length / max) *
+    100
+  ).toFixed(1);
   return { scene, current, max, balance };
 }
 
 /** Decorative operator-load chart: bars rise on arrival, then rebalance in a loop. */
-function LoadChart({ scene, loads, max, upph, smv, balance }: { scene: number; loads: number[]; max: number; upph: string; smv: string; balance: string }) {
+function LoadChart({
+  scene,
+  loads,
+  max,
+  upph,
+  smv,
+  balance,
+}: {
+  scene: number;
+  loads: number[];
+  max: number;
+  upph: string;
+  smv: string;
+  balance: string;
+}) {
   return (
     <div aria-hidden className="flex flex-col">
       <div className="mb-3 flex items-center justify-between">
@@ -52,12 +83,22 @@ function LoadChart({ scene, loads, max, upph, smv, balance }: { scene: number; l
         ))}
       </div>
       <div className="mt-2 flex gap-2 px-3 font-mono text-[10px] text-muted-foreground">
-        {loads.map((_, i) => <span key={i} className="flex-1 text-center">#{i + 1}</span>)}
+        {loads.map((_, i) => (
+          <span key={i} className="flex-1 text-center">
+            #{i + 1}
+          </span>
+        ))}
       </div>
       <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-muted-foreground">
-        <span className="flex items-center gap-1.5"><span className="size-2 rounded-sm bg-chart-1" /> Balanced</span>
-        <span className="flex items-center gap-1.5"><span className="size-2 rounded-sm bg-warn" /> Above 90%</span>
-        <span className="flex items-center gap-1.5"><span className="size-2 rounded-sm bg-bad" /> Bottleneck</span>
+        <span className="flex items-center gap-1.5">
+          <span className="size-2 rounded-sm bg-chart-1" /> Balanced
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="size-2 rounded-sm bg-warn" /> Above 90%
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="size-2 rounded-sm bg-bad" /> Bottleneck
+        </span>
       </div>
       <div className="mt-4 grid grid-cols-3 divide-x divide-border/70 border-t border-border/70 pt-4">
         <ChartStat label="UPPH" value={upph} note="Units per person / hr" />
@@ -69,11 +110,25 @@ function LoadChart({ scene, loads, max, upph, smv, balance }: { scene: number; l
 }
 
 /** Live figures shown inside the chart card, in step with the cycling scene. */
-function ChartStat({ label, value, note, accent }: { label: string; value: string; note: string; accent?: boolean }) {
+function ChartStat({
+  label,
+  value,
+  note,
+  accent,
+}: {
+  label: string;
+  value: string;
+  note: string;
+  accent?: boolean;
+}) {
   return (
     <div className="flex flex-col gap-1 px-3 first:pl-0 last:pr-0">
       <span className="bento-label">{label}</span>
-      <span className={`text-xl font-semibold tabular-nums tracking-tight ${accent ? "text-primary" : ""}`}>{value}</span>
+      <span
+        className={`text-xl font-semibold tabular-nums tracking-tight ${accent ? "text-primary" : ""}`}
+      >
+        {value}
+      </span>
       <span className="text-[11px] text-muted-foreground">{note}</span>
     </div>
   );
@@ -81,12 +136,36 @@ function ChartStat({ label, value, note, accent }: { label: string; value: strin
 
 /** Capabilities the borderless carousel rotates through. */
 const FEATURES = [
-  { icon: Users, title: "Manpower", text: "Operators shared across linked processes so the line balances without adding head count." },
-  { icon: Gauge, title: "Total output per hour", text: "Hourly output and pacing targets worked out from the line's cycle times and shift hours." },
-  { icon: BarChart3, title: "Loading %", text: "Every operator's load against takt, so balanced and overloaded stations stand out at a glance." },
-  { icon: GitCompareArrows, title: "Compare before & after", text: "Put two sheets side by side to prove the gains from each round of balancing." },
-  { icon: Target, title: "Bottleneck", text: "The process pacing the whole line is flagged instantly, in the app and in Excel." },
-  { icon: FileSpreadsheet, title: "Excel", text: "Every sheet exports to one floor-ready workbook and imports back intact." },
+  {
+    icon: Users,
+    title: "Manpower",
+    text: "Operators shared across linked processes so the line balances without adding head count.",
+  },
+  {
+    icon: Gauge,
+    title: "Total output per hour",
+    text: "Hourly output and pacing targets worked out from the line's cycle times and shift hours.",
+  },
+  {
+    icon: BarChart3,
+    title: "Loading %",
+    text: "Every operator's load against takt, so balanced and overloaded stations stand out at a glance.",
+  },
+  {
+    icon: GitCompareArrows,
+    title: "Compare before & after",
+    text: "Put two sheets side by side to prove the gains from each round of balancing.",
+  },
+  {
+    icon: Target,
+    title: "Bottleneck",
+    text: "The process pacing the whole line is flagged instantly, in the app and in Excel.",
+  },
+  {
+    icon: FileSpreadsheet,
+    title: "Excel",
+    text: "Every sheet exports to one floor-ready workbook and imports back intact.",
+  },
 ];
 const SLIDE_MS = 4000;
 
@@ -95,7 +174,8 @@ function FeatureCarousel({ active }: { active: boolean }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   useEffect(() => {
-    if (!active || paused || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    if (!active || paused || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)
+      return;
     const t = setInterval(() => setIndex((i) => (i + 1) % FEATURES.length), SLIDE_MS);
     return () => clearInterval(t);
   }, [active, paused]);
@@ -112,10 +192,17 @@ function FeatureCarousel({ active }: { active: boolean }) {
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
     >
-      <div role="tablist" className="flex flex-wrap items-center justify-center gap-x-1 gap-y-1 font-mono text-[11px] uppercase tracking-[0.14em]">
+      <div
+        role="tablist"
+        className="flex flex-wrap items-center justify-center gap-x-1 gap-y-1 font-mono text-[11px] uppercase tracking-[0.14em]"
+      >
         {FEATURES.map((item, i) => (
           <span key={item.title} className="flex items-center gap-1">
-            {i > 0 && <span aria-hidden className="text-muted-foreground/50">·</span>}
+            {i > 0 && (
+              <span aria-hidden className="text-muted-foreground/50">
+                ·
+              </span>
+            )}
             <button
               type="button"
               role="tab"
@@ -128,7 +215,11 @@ function FeatureCarousel({ active }: { active: boolean }) {
           </span>
         ))}
       </div>
-      <div key={index} aria-live="polite" className="flex min-h-20 max-w-xl flex-col items-center gap-2 animate-in fade-in slide-in-from-bottom-1 duration-500 motion-reduce:animate-none">
+      <div
+        key={index}
+        aria-live="polite"
+        className="flex min-h-20 max-w-xl flex-col items-center gap-2 animate-in fade-in slide-in-from-bottom-1 duration-500 motion-reduce:animate-none"
+      >
         <span className="flex items-center gap-2 text-base font-semibold">
           <Icon className="size-4.5 text-primary" /> {f.title}
         </span>
@@ -136,7 +227,10 @@ function FeatureCarousel({ active }: { active: boolean }) {
       </div>
       <div aria-hidden className="flex gap-1.5">
         {FEATURES.map((item, i) => (
-          <span key={item.title} className={`h-1 rounded-full transition-all duration-500 ${i === index ? "w-6 bg-primary" : "w-1.5 bg-border"}`} />
+          <span
+            key={item.title}
+            className={`h-1 rounded-full transition-all duration-500 ${i === index ? "w-6 bg-primary" : "w-1.5 bg-border"}`}
+          />
         ))}
       </div>
     </section>
@@ -146,6 +240,7 @@ function FeatureCarousel({ active }: { active: boolean }) {
 export function HomePage() {
   const [revealed, setRevealed] = useState(hasIntroPlayed);
   const { scene, current, max, balance } = useScene(revealed);
+  const { updateAvailable } = useAppUpdate();
 
   return (
     <div className="relative flex min-h-dvh flex-col bg-background font-sans text-foreground">
@@ -153,7 +248,20 @@ export function HomePage() {
       <header className="relative z-10 border-b border-border bg-card/80 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-2.5">
           <BrandLogo />
-          <span className="hidden font-mono text-[11px] uppercase tracking-widest text-muted-foreground sm:inline">IE Workspace</span>
+          <nav aria-label="Main navigation" className="flex items-center gap-5">
+            <Link
+              to="/whats-new"
+              className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-widest text-muted-foreground transition-colors hover:text-foreground"
+            >
+              <Sparkles className="size-3.5" /> What’s new
+              {updateAvailable && (
+                <span className="size-1.5 rounded-full bg-primary" aria-label="Update available" />
+              )}
+            </Link>
+            <span className="hidden font-mono text-[11px] uppercase tracking-widest text-muted-foreground sm:inline">
+              IE Workspace
+            </span>
+          </nav>
         </div>
       </header>
 
@@ -167,24 +275,37 @@ export function HomePage() {
                   <span className="size-1.5 rounded-full bg-primary" /> Industrial Engineering Suite
                 </span>
                 <h1 className="text-3xl font-bold leading-[1.08] tracking-tight sm:text-4xl">
-                  Welcome to efficIEncy.<br />Your IE Workspace for smarter production.
+                  Welcome to efficIEncy.
+                  <br />
+                  Your IE Workspace for smarter production.
                 </h1>
                 <p className="max-w-lg text-sm text-muted-foreground sm:text-base">
-                  A unified workspace designed to streamline shop-floor productivity, optimize cycle times,
-                  and eliminate production bottlenecks.
+                  A unified workspace designed to streamline shop-floor productivity, optimize cycle
+                  times, and eliminate production bottlenecks.
                 </p>
               </div>
               <div className="space-y-3">
                 <Button asChild>
-                  <Link to="/apps">Explore apps <ArrowRight /></Link>
+                  <Link to="/apps">
+                    Explore apps <ArrowRight />
+                  </Link>
                 </Button>
-                <p className="text-xs text-muted-foreground">Everything is saved in this app — no account needed.</p>
+                <p className="text-xs text-muted-foreground">
+                  Everything is saved in this app — no account needed.
+                </p>
               </div>
             </section>
 
             {/* Live chart with its figures */}
             <section className="bento-glass p-5">
-              <LoadChart scene={scene} loads={current.loads} max={max} upph={current.upph} smv={current.smv} balance={balance} />
+              <LoadChart
+                scene={scene}
+                loads={current.loads}
+                max={max}
+                upph={current.upph}
+                smv={current.smv}
+                balance={balance}
+              />
             </section>
           </div>
 
@@ -193,7 +314,6 @@ export function HomePage() {
       </main>
 
       <IntroSplash onReveal={() => setRevealed(true)} />
-
     </div>
   );
 }

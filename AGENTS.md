@@ -73,3 +73,5 @@ use the editor.
 - Line-balance session rules (play/pause/stop, revertBalance, deleteBalance) live in line.ts (balance-session, balance-revert tests); BalanceControls.tsx renders them in KpiStrip and KpiBar.
 - Both sheet modes keep identical layout (hide, never remove, controls); GraphsPanel previews Before/After locally; document text: document-view.ts.
 - Downtime Record rules (compact date/time normalization, Tab input order, category 1-8 shortcuts and minutes/lunch/summaries): src/lib/downtime.ts; row category focus and modal handoff live in DowntimePage.tsx.
+
+- Tauri desktop update UI/version badge lives in src/components/UpdateManager.tsx; signed updater checks/install use the Tauri updater plugin. Release history is fetched by src/lib/github-releases.ts for src/routes/whats-new.tsx. Release/signing setup is documented in docs/updater.md. Never commit the updater private key.

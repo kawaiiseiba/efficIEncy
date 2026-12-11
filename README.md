@@ -21,3 +21,7 @@ Record production stoppages by week, building, and line. Categorize downtime, re
 ## Data and privacy
 
 App data is stored locally in the browser using IndexedDB, with a local recovery journal for unsaved changes. There is no application backend or account login. Data is specific to the browser and device profile where it was entered; use Excel export to keep a portable copy of line-balancing workbooks.
+
+## Desktop app updates
+
+The Tauri desktop app checks GitHub Releases at startup and prompts before installing a signed update. Choose **Update now** to download and install it, or **Later** to keep a floating reminder until you update. Open **What’s new** in the top navigation to browse release notes; the current app version is shown in the bottom-left corner. See [docs/updater.md](./docs/updater.md) for signing setup, release publishing, and first-install details.

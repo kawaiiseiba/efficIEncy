@@ -16,6 +16,13 @@ dist-ssr
 .nitro
 *.local
 
+# Tauri build output
+src-tauri/target/
+
+# Private Tauri updater signing key (never commit)
+.tauri-updater.key
+.tauri-updater.key.pub
+
 # Tauri / Rust build output
 src-tauri/target/
 

@@ -14,6 +14,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AppsRouteImport } from './routes/apps'
 import { Route as CreditsRouteImport } from './routes/credits'
 import { Route as DowntimeRouteImport } from './routes/downtime'
+import { Route as WhatsNewRouteImport } from './routes/whats-new'
 import { Route as WorkspaceIndexRouteImport } from './routes/workspace.index'
 import { Route as WorkspaceWorkspaceIdIndexRouteImport } from './routes/workspace.$workspaceId.index'
 import { Route as WorkspaceWorkspaceIdSpreadsheetSpreadsheetIdRouteImport } from './routes/workspace.$workspaceId.spreadsheet.$spreadsheetId'
@@ -43,6 +44,11 @@ const DowntimeRoute = DowntimeRouteImport.update({
   path: '/downtime',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WhatsNewRoute = WhatsNewRouteImport.update({
+  id: '/whats-new',
+  path: '/whats-new',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WorkspaceIndexRoute = WorkspaceIndexRouteImport.update({
   id: '/workspace/',
   path: '/workspace/',
@@ -67,6 +73,7 @@ export interface FileRoutesByFullPath {
   '/apps': typeof AppsRoute
   '/credits': typeof CreditsRoute
   '/downtime': typeof DowntimeRoute
+  '/whats-new': typeof WhatsNewRoute
   '/workspace/': typeof WorkspaceIndexRoute
   '/workspace/$workspaceId/': typeof WorkspaceWorkspaceIdIndexRoute
   '/workspace/$workspaceId/spreadsheet/$spreadsheetId': typeof WorkspaceWorkspaceIdSpreadsheetSpreadsheetIdRoute
@@ -77,6 +84,7 @@ export interface FileRoutesByTo {
   '/apps': typeof AppsRoute
   '/credits': typeof CreditsRoute
   '/downtime': typeof DowntimeRoute
+  '/whats-new': typeof WhatsNewRoute
   '/workspace': typeof WorkspaceIndexRoute
   '/workspace/$workspaceId': typeof WorkspaceWorkspaceIdIndexRoute
   '/workspace/$workspaceId/spreadsheet/$spreadsheetId': typeof WorkspaceWorkspaceIdSpreadsheetSpreadsheetIdRoute
@@ -88,6 +96,7 @@ export interface FileRoutesById {
   '/apps': typeof AppsRoute
   '/credits': typeof CreditsRoute
   '/downtime': typeof DowntimeRoute
+  '/whats-new': typeof WhatsNewRoute
   '/workspace/': typeof WorkspaceIndexRoute
   '/workspace/$workspaceId/': typeof WorkspaceWorkspaceIdIndexRoute
   '/workspace/$workspaceId/spreadsheet/$spreadsheetId': typeof WorkspaceWorkspaceIdSpreadsheetSpreadsheetIdRoute
@@ -100,6 +109,7 @@ export interface FileRouteTypes {
     | '/apps'
     | '/credits'
     | '/downtime'
+    | '/whats-new'
     | '/workspace/'
     | '/workspace/$workspaceId/'
     | '/workspace/$workspaceId/spreadsheet/$spreadsheetId'
@@ -110,6 +120,7 @@ export interface FileRouteTypes {
     | '/apps'
     | '/credits'
     | '/downtime'
+    | '/whats-new'
     | '/workspace'
     | '/workspace/$workspaceId'
     | '/workspace/$workspaceId/spreadsheet/$spreadsheetId'
@@ -120,6 +131,7 @@ export interface FileRouteTypes {
     | '/apps'
     | '/credits'
     | '/downtime'
+    | '/whats-new'
     | '/workspace/'
     | '/workspace/$workspaceId/'
     | '/workspace/$workspaceId/spreadsheet/$spreadsheetId'
@@ -131,6 +143,7 @@ export interface RootRouteChildren {
   AppsRoute: typeof AppsRoute
   CreditsRoute: typeof CreditsRoute
   DowntimeRoute: typeof DowntimeRoute
+  WhatsNewRoute: typeof WhatsNewRoute
   WorkspaceIndexRoute: typeof WorkspaceIndexRoute
   WorkspaceWorkspaceIdIndexRoute: typeof WorkspaceWorkspaceIdIndexRoute
   WorkspaceWorkspaceIdSpreadsheetSpreadsheetIdRoute: typeof WorkspaceWorkspaceIdSpreadsheetSpreadsheetIdRoute
@@ -173,6 +186,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DowntimeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/whats-new': {
+      id: '/whats-new'
+      path: '/whats-new'
+      fullPath: '/whats-new'
+      preLoaderRoute: typeof WhatsNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/workspace/': {
       id: '/workspace/'
       path: '/workspace'
@@ -203,6 +223,7 @@ const rootRouteChildren: RootRouteChildren = {
   AppsRoute: AppsRoute,
   CreditsRoute: CreditsRoute,
   DowntimeRoute: DowntimeRoute,
+  WhatsNewRoute: WhatsNewRoute,
   WorkspaceIndexRoute: WorkspaceIndexRoute,
   WorkspaceWorkspaceIdIndexRoute: WorkspaceWorkspaceIdIndexRoute,
   WorkspaceWorkspaceIdSpreadsheetSpreadsheetIdRoute:
